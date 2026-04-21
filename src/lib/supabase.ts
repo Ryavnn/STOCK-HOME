@@ -1,20 +1,56 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/types/database';
 
-let supabaseInstance: any = null;
+// ─── Server Client ────────────────────────────────────────────────────────────
+// Uses the service role key. ONLY call this in:
+//   - API Routes (src/app/api/**)
+//   - Server Components
+//   - Server Actions
+// NEVER import into a "use client" file.
+let serverInstance: SupabaseClient<Database> | null = null;
 
-export const getSupabaseClient = () => {
-  if (!supabaseInstance) {
-    const supabaseUrl = process.env.SUPABASE_URL || '';
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
-    
-    if (!supabaseUrl) {
-      throw new Error('SUPABASE_URL is missing');
+export function getServerClient(): SupabaseClient<Database> {
+  if (!serverInstance) {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!url || !key) {
+      throw new Error(
+        'Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables.'
+      );
     }
-    
-    supabaseInstance = createClient(supabaseUrl, supabaseServiceKey);
+    serverInstance = createClient<Database>(url, key, {
+      auth: { persistSession: false },
+    });
   }
-  return supabaseInstance;
-};
+  return serverInstance;
+}
 
-// For backward compatibility and easy usage where env is guaranteed
-export const supabase = typeof window === 'undefined' ? null! : createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || '', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '');
+// ─── Browser Client ───────────────────────────────────────────────────────────
+// Uses the anon key. Safe to use in Client Components ("use client").
+// Automatically uses the user's session from cookies.
+let browserInstance: SupabaseClient<Database> | null = null;
+
+export function getBrowserClient(): SupabaseClient<Database> {
+  if (typeof window === 'undefined') {
+    throw new Error(
+      'getBrowserClient() called on the server. Use getServerClient() instead.'
+    );
+  }
+  if (!browserInstance) {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!url || !key) {
+      throw new Error(
+        'Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY.'
+      );
+    }
+    browserInstance = createClient<Database>(url, key);
+  }
+  return browserInstance;
+}
+
+// ─── Legacy Alias (backward compatibility for ingest pipeline) ────────────────
+// @deprecated — Use getServerClient() or getBrowserClient() directly.
+export const getSupabaseClient = getServerClient;

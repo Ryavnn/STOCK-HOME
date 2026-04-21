@@ -45,8 +45,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Schema validation failed', details: errPayload.details }, { status: 500 });
     }
 
-    // 5. Normalization
-    const normalizedRecords = await NormalizationService.normalizeItems(validStockData.items, sender_id);
+    // 5. Normalization & Supplier Resolution
+    const aiSupplier = validStockData.supplier_info?.name || validStockData.supplier_info?.contact;
+    const finalSupplierId = aiSupplier || sender_id;
+
+    const normalizedRecords = await NormalizationService.normalizeItems(validStockData.items, finalSupplierId);
     const dbRecords = normalizedRecords.map(r => ({ ...r, raw_message_id: rawMessageId }));
 
     // 6. DB Insertion of Structured Stock

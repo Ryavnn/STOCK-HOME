@@ -32,6 +32,10 @@ Strictly output a valid JSON object matching this TypeScript type:
     "price"?: number,
     "currency"?: string (default "KES")
   }>,
+  "supplier_info"?: {
+    "name"?: string (e.g. "Derrick Silla"),
+    "contact"?: string (e.g. "0758050866")
+  },
   "message_summary"?: string
 }
 
@@ -41,7 +45,8 @@ Rules:
 3. Ignore promotional chatter.
 4. "suggested_canonical_name" should be the most official, unambiguous name for the item found. If the message says "ip14", suggest "iPhone 14".
 5. "specs": If the item description contains technical details (e.g. "256GB", "8GB RAM", "Space Gray", "M3 Max"), extract them into this field. Keep them comma-separated. Do NOT include specs in the suggested_canonical_name.
-6. Output NOTHING but the raw JSON object. Do not include markdown \`\`\`json\`\`\` code blocks. Start directly with { and end with }.
+6. "supplier_info": Scan the text for the name and contact info of the supplier (e.g., phrases like "from Derrick Silla 0758050866"). Extract the name and contact into separate fields.
+7. Output NOTHING but the raw JSON object. Do not include markdown \`\`\`json\`\`\` code blocks. Start directly with { and end with }.
 `;
 
 export class ParserService {

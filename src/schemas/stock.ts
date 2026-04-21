@@ -14,6 +14,10 @@ export const parsedStockItemSchema = z.object({
 export const parsedStockResponseSchema = z.object({
   items: z.array(parsedStockItemSchema),
   message_summary: z.string().optional(),
+  supplier_info: z.object({
+    name: z.string().optional(),
+    contact: z.string().optional(),
+  }).optional().describe("Information about the supplier if found in the text (e.g. 'Derrick Silla 0758050866')"),
 });
 
 export type ParsedStockItem = z.infer<typeof parsedStockItemSchema>;
@@ -21,7 +25,7 @@ export type ParsedStockResponse = z.infer<typeof parsedStockResponseSchema>;
 
 // API Request Schema
 export const ingestRequestSchema = z.object({
-  sender_id: z.string().min(1, "Sender ID is required"),
+  sender_id: z.string().optional().default('AI_EXTRACTED_SUPPLIER'),
   raw_text: z.string().min(1, "Text body cannot be empty"),
 });
 
