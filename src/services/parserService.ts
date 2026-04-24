@@ -63,6 +63,8 @@ export class ParserService {
     try {
       const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash',
+
+
         contents: [
           { role: 'user', parts: [{ text: STOCK_PARSING_PROMPT }] },
           { role: 'user', parts: [{ text: `Raw Message:\n${rawText}` }] }

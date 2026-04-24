@@ -21,8 +21,14 @@ export function getServerClient(): SupabaseClient<Database> {
     }
     serverInstance = createClient<Database>(url, key, {
       auth: { persistSession: false },
+      db: { timeout: 30000 },
+      global: {
+        fetch: (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(30000) })
+      }
     });
+
   }
+
   return serverInstance;
 }
 

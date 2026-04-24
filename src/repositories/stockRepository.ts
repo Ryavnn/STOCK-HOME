@@ -12,24 +12,36 @@ export class StockRepository {
   }
 
   /**
-   * Persist the raw message with PENDING status unconditionally.
+   * Persist the raw message with PENDING status.
+   * Includes a simple retry logic to handle transient connection timeouts.
    */
-  static async insertRawMessage(data: RawMessageInsert) {
-    const { data: result, error } = await this.client
-      .from('raw_messages')
-      .insert([
-        { ...data, status: 'PENDING' }
-      ])
-      .select('id')
-      .single();
+  static async insertRawMessage(data: RawMessageInsert, retries = 3): Promise<string> {
+    let lastError: any;
+    
+    for (let i = 0; i < retries; i++) {
+      try {
+        const { data: result, error } = await this.client
+          .from('raw_messages')
+          .insert([
+            { ...data, status: 'PENDING' }
+          ])
+          .select('id')
+          .single();
 
-    if (error) {
-      console.error('Failed to insert raw message', error);
-      throw new Error(`Database Error: ${error.message}`);
+        if (error) throw error;
+        return result.id;
+      } catch (error: any) {
+        lastError = error;
+        console.warn(`Attempt ${i + 1} to insert raw message failed: ${error.message}. Retrying...`);
+        // Wait briefly before retrying
+        if (i < retries - 1) await new Promise(r => setTimeout(r, 1000 * (i + 1)));
+      }
     }
 
-    return result.id;
+    console.error('All attempts to insert raw message failed', lastError);
+    throw new Error(`Database Error after ${retries} attempts: ${lastError.message}`);
   }
+
 
   /**
    * Update the status of a raw message.
@@ -64,20 +76,31 @@ export class StockRepository {
   }
 
   /**
-   * Insert normalized stock records.
+   * Insert normalized stock records with retry logic.
    */
-  static async insertStockRecords(records: any[]) {
+  static async insertStockRecords(records: any[], retries = 3) {
     if (records.length === 0) return;
 
-    const { error } = await this.client
-      .from('stock_records')
-      .insert(records);
+    let lastError: any;
+    for (let i = 0; i < retries; i++) {
+      try {
+        const { error } = await this.client
+          .from('stock_records')
+          .insert(records);
 
-    if (error) {
-      console.error('Failed to insert stock records', error);
-      throw new Error(`Database Error: ${error.message}`);
+        if (error) throw error;
+        return;
+      } catch (error: any) {
+        lastError = error;
+        console.warn(`Attempt ${i + 1} to insert stock records failed: ${error.message}. Retrying...`);
+        if (i < retries - 1) await new Promise(r => setTimeout(r, 1000 * (i + 1)));
+      }
     }
+
+    console.error('All attempts to insert stock records failed', lastError);
+    throw new Error(`Database Error after ${retries} attempts: ${lastError.message}`);
   }
+
 
   /**
    * Fetch canonical names from dictionary based on aliases
@@ -99,6 +122,29 @@ export class StockRepository {
 
     return data?.canonical_item_id || null;
   }
+  
+  /**
+   * Fetch canonical names in bulk for a list of aliases.
+   */
+  static async getCanonicalIdsForAliases(aliases: string[]): Promise<Record<string, string>> {
+    const normalizedAliases = Array.from(new Set(aliases.map(a => a.trim().toLowerCase())));
+    
+    const { data, error } = await this.client
+      .from('item_dictionary')
+      .select('alias, canonical_item_id')
+      .in('alias', normalizedAliases);
+
+    if (error) {
+      console.error('Error fetching bulk from item dictionary', error);
+      return {};
+    }
+
+    return (data || []).reduce((acc, row) => ({
+      ...acc,
+      [row.alias]: row.canonical_item_id
+    }), {});
+  }
+
   
   /**
    * Adds an unresolved alias to dictionary using an AI suggestion as the canonical ID if available.

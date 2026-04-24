@@ -22,6 +22,9 @@ export type ProcessingStatus =
   | 'FAILED_VALIDATION'
   | 'PARTIAL_SUCCESS';
 
+export type PricingMode = 'auto_tiered' | 'manual';
+
+
 // ─── Table Row Types ──────────────────────────────────────────────────────────
 
 export interface Deal {
@@ -82,6 +85,29 @@ export interface RawMessage {
   updated_at: string;
 }
 
+export interface CatalogueItem {
+  id: string;
+  canonical_name: string;
+  category: 'laptop' | 'phone' | 'tablet' | 'monitor' | 'accessory' | 'other';
+  pricing_mode: PricingMode;
+  wholesale_price: number;
+  selling_price: number;
+  margin: number;
+  specs: any;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PricingTier {
+  id: string;
+  min_price: number;
+  max_price: number | null;
+  markup: number;
+  created_at: string;
+  updated_at: string;
+}
+
+
 // ─── Derived / View Types ─────────────────────────────────────────────────────
 
 export interface DealFinancials {
@@ -96,6 +122,19 @@ export interface DealFinancials {
   receivable_balance: number;
   payable_balance: number;
 }
+
+export interface POSInventory {
+  catalogue_id: string;
+  canonical_name: string;
+  category: string;
+  pricing_mode: PricingMode;
+  selling_price: number;
+  margin: number;
+  specs: any;
+  total_quantity: number;
+  min_wholesale_price: number;
+}
+
 
 // ─── API Response Types ───────────────────────────────────────────────────────
 
@@ -151,11 +190,25 @@ export interface Database {
         Insert: Omit<RawMessage, 'id' | 'created_at' | 'updated_at'>;
         Update: Partial<Omit<RawMessage, 'id' | 'created_at' | 'updated_at'>>;
       };
+      catalogue_items: {
+        Row: CatalogueItem;
+        Insert: Omit<CatalogueItem, 'id' | 'created_at' | 'updated_at' | 'margin'>;
+        Update: Partial<Omit<CatalogueItem, 'id' | 'created_at' | 'updated_at' | 'margin'>>;
+      };
+      pricing_tiers: {
+        Row: PricingTier;
+        Insert: Omit<PricingTier, 'id' | 'created_at' | 'updated_at'>;
+        Update: Partial<Omit<PricingTier, 'id' | 'created_at' | 'updated_at'>>;
+      };
     };
     Views: {
       deal_financials: {
         Row: DealFinancials;
       };
+      pos_inventory: {
+        Row: POSInventory;
+      };
     };
+
   };
 }

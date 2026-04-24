@@ -85,17 +85,20 @@ export default async function DashboardPage() {
             ) : (
               <div className="divide-y">
                 {stock.slice(0, 6).map((item) => (
-                  <div key={item.id} className="flex items-center justify-between py-3">
+                  <div key={item.catalogue_id} className="flex items-center justify-between py-3">
                     <div>
-                      <p className="font-medium text-slate-900 text-sm">{item.canonical_item_id}</p>
-                      <p className="text-xs text-slate-400 italic">{item.original_item_name}</p>
+                      <p className="font-medium text-slate-900 text-sm">{item.canonical_name}</p>
+                      <p className="text-xs text-slate-400 italic">
+                        {item.category} · {item.total_quantity} in stock
+                      </p>
                     </div>
                     <span className="font-mono font-bold text-slate-700 text-sm">
-                      {item.price ? fmt(item.price) : '—'}
+                      {item.selling_price ? fmt(Number(item.selling_price)) : '—'}
                     </span>
                   </div>
                 ))}
               </div>
+
             )}
           </CardContent>
         </Card>

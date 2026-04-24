@@ -1,5 +1,5 @@
 import { getServerClient } from '@/lib/supabase';
-import type { Sale, StockRecord } from '@/types/database';
+import type { Sale, StockRecord, POSInventory } from '@/types/database';
 
 export const SalesRepository = {
   /**
@@ -65,14 +65,16 @@ export const SalesRepository = {
 };
 
 /**
- * Fetch available stock (laptops) for the POS selection screen.
+ * Fetch available stock (aggregated by catalogue item) for the POS.
+ * Uses the pos_inventory view which includes the calculated selling prices.
  */
-export async function getAvailableStock(): Promise<StockRecord[]> {
+export async function getAvailableStock(): Promise<POSInventory[]> {
   const { data, error } = await getServerClient()
-    .from('stock_records')
+    .from('pos_inventory')
     .select('*')
-    .order('created_at', { ascending: false });
+    .order('canonical_name', { ascending: true });
 
   if (error) throw new Error(`getAvailableStock: ${error.message}`);
   return data ?? [];
 }
+

@@ -16,19 +16,25 @@ export class NormalizationService {
    * Translates incoming items using the dictionary to map aliases to canonical names.
    */
   static async normalizeItems(items: ParsedStockItem[], fallbackSupplierId: string): Promise<NormalizedStockRecord[]> {
+    const aliases = items.map(i => i.original_item_name).filter(Boolean) as string[];
+    const dictionary = await StockRepository.getCanonicalIdsForAliases(aliases);
+    
     const normalizedRecords: NormalizedStockRecord[] = [];
 
     for (const item of items) {
       if (!item.original_item_name) continue;
 
-      // Ensure we have a supplier_id
       const supplier_id = item.supplier_id || fallbackSupplierId;
+      const normalizedAlias = item.original_item_name.trim().toLowerCase();
       
-      let canonical_item_id = await StockRepository.getCanonicalIdForAlias(item.original_item_name);
+      let canonical_item_id = dictionary[normalizedAlias];
 
       if (!canonical_item_id) {
-        // Alias doesn't exist, use the AI suggestion to seed the dictionary
+        // Still need to add new ones, but we can do it more cleanly.
+        // In a high-traffic system, we might want to batch these too.
         canonical_item_id = await StockRepository.addUnresolvedAlias(item.original_item_name, item.suggested_canonical_name);
+        // Cache it for the rest of this loop in case of duplicates in same message
+        dictionary[normalizedAlias] = canonical_item_id;
       }
 
       normalizedRecords.push({
@@ -44,4 +50,5 @@ export class NormalizationService {
 
     return normalizedRecords;
   }
+
 }

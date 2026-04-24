@@ -11,6 +11,8 @@ const navigation = [
   { name: "Accounting", href: "/accounting" },
   { name: "Cash Flow", href: "/cashflow" },
   { name: "AI Ingestor", href: "/ingest" },
+  { name: "Inventory", href: "/inventory" },
+  { name: "Pricing", href: "/settings/pricing" },
 ]
 
 export function Navbar() {

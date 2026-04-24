@@ -1,20 +1,20 @@
 'use client'
 
 import { useState } from 'react'
-import type { StockRecord } from '@/types/database'
+import type { POSInventory } from '@/types/database'
 import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/button'
 
 interface Props {
-  item: StockRecord
+  item: POSInventory
   onClose: () => void
 }
 
-function parseSpecs(item: StockRecord): Record<string, string> {
+function parseSpecs(item: POSInventory): Record<string, string> {
   const specs: Record<string, string> = {}
-  const raw = (item as any).specs as string | undefined
+  const raw = item.specs
 
-  // Parse spec string like "256GB, 16GB RAM, Intel i7, Silver"
-  if (raw) {
+  if (raw && typeof raw === 'string') {
     const parts = raw.split(',').map((s: string) => s.trim())
     parts.forEach((part: string) => {
       if (/GB RAM|RAM/i.test(part)) specs['Memory'] = part
@@ -24,29 +24,58 @@ function parseSpecs(item: StockRecord): Record<string, string> {
       else if (/inch|"/i.test(part)) specs['Display'] = part
       else if (part) specs[`Spec`] = part
     })
-    if (Object.keys(specs).length === 0 && raw) specs['Specifications'] = raw
+  } else if (raw && typeof raw === 'object') {
+    Object.entries(raw).forEach(([key, val]) => {
+      specs[key.charAt(0).toUpperCase() + key.slice(1)] = String(val)
+    })
   }
 
-  // Add supplier if available
-  if (item.supplier_id) specs['Supplier'] = item.supplier_id
-  if (item.quantity) specs['Stock Available'] = `${item.quantity} units`
-  if (item.currency) specs['Currency'] = item.currency
+  specs['Stock Available'] = `${item.total_quantity} units`
+  specs['Min Wholesale'] = `KES ${item.min_wholesale_price.toLocaleString()}`
 
   return specs
 }
 
+
 export function StockDetailModal({ item, onClose }: Props) {
   const router = useRouter()
-  const [isSupplierBlurred, setIsSupplierBlurred] = useState(true)
+  const [pricingMode, setPricingMode] = useState<'auto_tiered' | 'manual'>(item.pricing_mode)
+  const [manualPrice, setManualPrice] = useState(item.selling_price)
+  const [isSaving, setIsSaving] = useState(false)
+  
   const specs = parseSpecs(item)
-  const price = item.price ?? 0
-  const currency = item.currency ?? 'KES'
+  const displayPrice = pricingMode === 'manual' ? manualPrice : item.selling_price
 
   const handleSell = () => {
     onClose()
     router.push(
-      `/deals/new?id=${item.id}&name=${encodeURIComponent(item.canonical_item_id)}&price=${price}`
+      `/deals/new?id=${item.catalogue_id}&name=${encodeURIComponent(item.canonical_name)}&price=${displayPrice}`
     )
+  }
+
+  const handleSavePriceSettings = async () => {
+    setIsSaving(true)
+    try {
+      const response = await fetch(`/api/catalogue/${item.catalogue_id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pricing_mode: pricingMode,
+          selling_price: pricingMode === 'manual' ? manualPrice : undefined
+        })
+      })
+
+      if (!response.ok) throw new Error('Failed to update pricing')
+      
+      // Refresh to get updated calculation if auto
+      router.refresh()
+      onClose()
+    } catch (err) {
+      console.error(err)
+      alert('Failed to save pricing settings')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -54,108 +83,149 @@ export function StockDetailModal({ item, onClose }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
+      <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
 
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors"
+          className="absolute top-6 right-6 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto">
-          {/* Header Band */}
-          <div className="bg-slate-900 px-8 pt-8 pb-10 text-white">
-            <div className="flex items-start gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white/10 text-3xl">
-                💻
-              </div>
-              <div className="min-w-0">
-                <button 
-                  onClick={() => setIsSupplierBlurred(!isSupplierBlurred)}
-                  className="group flex items-center gap-2 mb-1"
-                  title="Click to toggle blur (Private Supplier Info)"
-                >
-                  <p className={`text-xs font-bold uppercase tracking-widest transition-all duration-300 ${isSupplierBlurred ? 'blur-sm select-none opacity-50 text-slate-500' : 'text-slate-400'}`}>
-                    {item.supplier_id ?? 'Imported Stock'}
-                  </p>
-                  <span className="text-[10px] bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">
-                    {isSupplierBlurred ? 'Show' : 'Hide'}
-                  </span>
-                </button>
-                <h2 className="text-2xl font-extrabold leading-tight text-white">
-                  {item.canonical_item_id}
-                </h2>
-                {item.original_item_name !== item.canonical_item_id && (
-                  <p className="mt-1 text-sm text-slate-400 italic">{item.original_item_name}</p>
-                )}
-              </div>
+        <div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
+          {/* Left Side: Product Info */}
+          <div className="flex-1 overflow-y-auto bg-slate-50">
+            {/* Header */}
+            <div className="bg-slate-900 px-10 py-12 text-white">
+               <div className="flex items-center gap-2 mb-4">
+                 <span className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest border border-emerald-500/30">
+                   {item.category}
+                 </span>
+               </div>
+               <h2 className="text-3xl font-black leading-tight text-white mb-2">
+                  {item.canonical_name}
+               </h2>
+               <div className="flex items-baseline gap-4 mt-8">
+                 <span className="text-5xl font-black tracking-tighter text-white font-mono">
+                    KES {displayPrice.toLocaleString('en-KE')}
+                 </span>
+                 <span className="text-slate-500 font-bold text-sm">per unit</span>
+               </div>
             </div>
 
-            {/* Price */}
-            <div className="mt-6 flex items-end gap-3">
-              <span className="text-4xl font-black tracking-tight text-white font-mono">
-                {currency} {price.toLocaleString('en-KE')}
-              </span>
-              {item.quantity != null && (
-                <span className="mb-1 inline-flex items-center rounded-full bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 text-xs font-bold text-emerald-300">
-                  {item.quantity} in stock
-                </span>
+            {/* Content */}
+            <div className="p-10 space-y-10">
+              <section>
+                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-6 flex items-center gap-2">
+                  <span className="h-1 w-4 bg-slate-900 rounded-full"></span>
+                  Product Specifications
+                </h3>
+                <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
+                  {Object.entries(specs).map(([key, val]) => (
+                    <div key={key} className="space-y-1">
+                      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{key}</dt>
+                      <dd className="text-base font-bold text-slate-900">
+                        {val}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+
+              <div className="p-6 bg-slate-900 rounded-2xl flex gap-4 items-center">
+                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-xl">📦</div>
+                 <div>
+                    <p className="text-white font-bold text-sm">Aggregated Inventory</p>
+                    <p className="text-slate-400 text-xs">Pricing is managed at the catalogue level, affecting all {item.total_quantity} units.</p>
+                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Side: Pricing Controls */}
+          <div className="w-full lg:w-[380px] border-l border-slate-100 p-10 bg-white flex flex-col justify-between">
+            <div className="space-y-8">
+              <div>
+                <h3 className="text-xl font-black text-slate-900 mb-2">Pricing Controls</h3>
+                <p className="text-slate-500 text-sm font-medium leading-relaxed">
+                  Choose how this item's price is determined.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <button
+                  onClick={() => setPricingMode('auto_tiered')}
+                  className={`w-full p-4 rounded-2xl border-2 text-left transition-all ${
+                    pricingMode === 'auto_tiered' 
+                      ? 'border-slate-900 bg-slate-900 text-white shadow-xl shadow-slate-900/10' 
+                      : 'border-slate-100 hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-black uppercase tracking-wider text-[10px]">Auto Tiered</span>
+                    {pricingMode === 'auto_tiered' && <span className="text-emerald-400">●</span>}
+                  </div>
+                  <p className={`text-xs font-bold leading-relaxed ${pricingMode === 'auto_tiered' ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Use global margin brackets based on wholesale price.
+                  </p>
+                </button>
+
+                <button
+                  onClick={() => setPricingMode('manual')}
+                  className={`w-full p-4 rounded-2xl border-2 text-left transition-all ${
+                    pricingMode === 'manual' 
+                      ? 'border-slate-900 bg-slate-900 text-white shadow-xl shadow-slate-900/10' 
+                      : 'border-slate-100 hover:border-slate-300'
+                  }`}
+                >
+                   <div className="flex items-center justify-between mb-1">
+                    <span className="font-black uppercase tracking-wider text-[10px]">Manual Override</span>
+                    {pricingMode === 'manual' && <span className="text-emerald-400">●</span>}
+                  </div>
+                  <p className={`text-xs font-bold leading-relaxed ${pricingMode === 'manual' ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Set a fixed selling price manually.
+                  </p>
+                </button>
+              </div>
+
+              {pricingMode === 'manual' && (
+                <div className="animate-in slide-in-from-top-4 duration-300 space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Fixed Selling Price (KES)</label>
+                  <input
+                    type="number"
+                    value={manualPrice}
+                    onChange={(e) => setManualPrice(Number(e.target.value))}
+                    className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50 px-5 text-lg font-black text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white transition-all"
+                  />
+                  <div className="px-1 flex justify-between text-[10px] font-bold">
+                    <span className="text-slate-400">Net Margin:</span>
+                    <span className="text-emerald-600">KES {(manualPrice - item.min_wholesale_price).toLocaleString()}</span>
+                  </div>
+                </div>
               )}
             </div>
-          </div>
 
-          {/* Specs Grid */}
-          <div className="px-8 py-6">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">
-              Product Details
-            </h3>
-
-            {Object.keys(specs).length > 0 ? (
-              <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
-                {Object.entries(specs).map(([key, val]) => (
-                  <div key={key} className="space-y-0.5">
-                    <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">{key}</dt>
-                    <dd className={`text-base font-semibold text-slate-900 transition-all duration-300 ${key === 'Supplier' && isSupplierBlurred ? 'blur-sm select-none opacity-50' : ''}`}>
-                      {val}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <div className="rounded-xl border-2 border-dashed border-slate-200 py-8 text-center">
-                <p className="text-sm text-slate-400">No additional specifications available.</p>
-                <p className="text-xs text-slate-300 mt-1">Ingest a detailed supplier message to populate specs.</p>
-              </div>
-            )}
+            <div className="space-y-4 pt-8">
+               {(pricingMode !== item.pricing_mode || (pricingMode === 'manual' && manualPrice !== item.selling_price)) && (
+                 <Button
+                    onClick={handleSavePriceSettings}
+                    disabled={isSaving}
+                    className="w-full h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm uppercase tracking-wider transition-all"
+                 >
+                   {isSaving ? 'Saving...' : 'Apply Price Changes'}
+                 </Button>
+               )}
+               
+               <Button
+                  onClick={handleSell}
+                  className="w-full h-14 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm uppercase tracking-wider transition-all shadow-lg shadow-slate-900/20"
+               >
+                 Create Sale Deal →
+               </Button>
+            </div>
           </div>
         </div>
-
-        {/* Footer - Fixed at bottom of modal */}
-        <div className="border-t border-slate-100 bg-slate-50 px-8 py-5 flex items-center justify-between gap-4 shrink-0">
-          <div className="text-sm text-slate-500">
-            Added {new Date(item.created_at).toLocaleDateString('en-KE', {
-              day: 'numeric', month: 'long', year: 'numeric'
-            })}
-          </div>
-          <div className="flex gap-3">
-            <button
-              onClick={onClose}
-              className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleSell}
-              className="rounded-lg bg-slate-900 px-8 py-2.5 text-sm font-bold text-white hover:bg-slate-700 active:scale-95 transition-all shadow-md shadow-slate-900/20"
-            >
-              Sell This Item →
-            </button>
-          </div>
-        </div>
-
       </div>
     </div>
   )

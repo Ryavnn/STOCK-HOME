@@ -4,6 +4,8 @@ import { StockRepository } from '@/repositories/stockRepository';
 import { ParserService, CURRENT_PROMPT_VERSION } from '@/services/parserService';
 import { ValidationService } from '@/services/validationService';
 import { NormalizationService } from '@/services/normalizationService';
+import { CatalogueRepository } from '@/repositories/catalogueRepository';
+
 
 export async function POST(req: Request) {
   try {
@@ -29,10 +31,12 @@ export async function POST(req: Request) {
     try {
       aiResponseRaw = await ParserService.extractStockData(raw_text);
     } catch (error: any) {
+      console.error('AI Parsing Error:', error.message);
       await StockRepository.updateRawMessageStatus(rawMessageId, 'FAILED_AI');
       await StockRepository.logProcess({ raw_message_id: rawMessageId, prompt_version: CURRENT_PROMPT_VERSION, validation_errors: { ai_error: error.message } });
       return NextResponse.json({ error: 'AI Parsing failed', details: error.message }, { status: 500 });
     }
+
 
     // 4. Strict Schema Validation
     let validStockData;
@@ -55,8 +59,30 @@ export async function POST(req: Request) {
     // 6. DB Insertion of Structured Stock
     let finalStatus: 'PROCESSED' | 'PARTIAL_SUCCESS' = 'PROCESSED';
     try {
-      await StockRepository.insertStockRecords(dbRecords);
+      // a. Insert stock records
+      const recordsWithQuantity = dbRecords.map(r => ({
+        ...r,
+        quantity: r.quantity ?? 1 // Default to 1 if not specified in message
+      }));
+      await StockRepository.insertStockRecords(recordsWithQuantity);
+
+      // b. Update/Create Catalogue Items (Master Inventory)
+      // This ensures they show up in POS and Inventory pages
+      for (const item of validStockData.items) {
+        const normalizedAlias = item.original_item_name.trim().toLowerCase();
+        const canonicalName = await StockRepository.getCanonicalIdForAlias(normalizedAlias);
+        
+        if (canonicalName) {
+          await CatalogueRepository.upsertFromStock(
+            canonicalName,
+            item.price || 0,
+            (item.category as any) || 'other',
+            item.specs || ''
+          );
+        }
+      }
     } catch (error: any) {
+
       // In production, we'd have finer grained partial success handling if only some inserts fail
       // For phase 1, we treat complete insert failure gracefully though the message remains pending/failed
       return NextResponse.json({ error: 'Failed to insert structured records', details: error.message }, { status: 500 });
