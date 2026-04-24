@@ -37,9 +37,9 @@ export default async function DashboardPage() {
 
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Recent Sales */}
-        <Card>
+        <Card variant="soft">
           <CardHeader>
-            <CardTitle className="text-base">Recent Sales</CardTitle>
+            <CardTitle className="text-lg font-bold text-slate-900">Recent Sales</CardTitle>
           </CardHeader>
           <CardContent>
             {recentSales.length === 0 ? (
@@ -70,9 +70,9 @@ export default async function DashboardPage() {
         </Card>
 
         {/* Stock Snapshot */}
-        <Card>
+        <Card variant="soft">
           <CardHeader>
-            <CardTitle className="text-base">Inventory Snapshot</CardTitle>
+            <CardTitle className="text-lg font-bold text-slate-900">Inventory Snapshot</CardTitle>
           </CardHeader>
           <CardContent>
             {stock.length === 0 ? (

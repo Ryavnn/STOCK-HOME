@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 
 export function MetricCard({ title, value, description, icon: Icon, trend }: any) {
   return (
-    <Card className="shadow-sm border-slate-200">
+    <Card variant="soft" className="border-slate-200">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-bold text-slate-600 uppercase tracking-wider">{title}</CardTitle>
         {Icon && <Icon className="h-4 w-4 text-slate-400" />}

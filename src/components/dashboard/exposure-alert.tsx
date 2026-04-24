@@ -5,7 +5,7 @@ export function ExposureAlert({ amount, count }: any) {
   if (amount <= 0) return null
 
   return (
-    <div className="flex items-center gap-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-900">
+    <div className="flex items-center gap-4 rounded-xl border border-rose-100 bg-rose-50/50 p-4 text-rose-900">
       <div className="rounded-full bg-rose-200 p-2 text-rose-600">
         <svg
           xmlns="http://www.w3.org/2000/svg"

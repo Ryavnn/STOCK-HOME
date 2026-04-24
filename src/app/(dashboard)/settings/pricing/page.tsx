@@ -92,7 +92,7 @@ export default function PricingSettingsPage() {
         <p className="text-slate-500">Configure your automatic markup tiers. These rules apply to all items in "Auto Tiered" mode.</p>
       </div>
 
-      <Card className="shadow-xl border-slate-200 overflow-hidden bg-white">
+      <Card variant="soft" className="border-slate-200 overflow-hidden">
         <CardHeader className="bg-slate-900 text-white p-6">
           <CardTitle className="text-lg font-bold flex items-center gap-3">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-xl">📈</span>
@@ -114,7 +114,7 @@ export default function PricingSettingsPage() {
               </div>
             ) : (
               tiers.map((tier, index) => (
-                <div key={index} className="grid grid-cols-12 gap-4 items-center bg-slate-50/50 p-4 rounded-2xl border border-slate-100 group transition-all hover:bg-white hover:shadow-md">
+                <div key={index} className="grid grid-cols-12 gap-4 items-center bg-white p-4 rounded-xl border border-slate-100 group transition-all hover:shadow-sm">
                   <div className="col-span-3">
                     <input
                       type="number"
@@ -183,7 +183,7 @@ export default function PricingSettingsPage() {
         </CardContent>
       </Card>
 
-      <div className="p-6 bg-slate-900 rounded-3xl flex gap-5 items-center shadow-2xl shadow-slate-900/20">
+      <div className="p-6 bg-slate-900 rounded-2xl flex gap-5 items-center shadow-none">
          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-xl">💡</div>
          <p className="text-[11px] text-slate-400 leading-relaxed font-medium">
           <span className="font-black text-white mr-1 uppercase tracking-wider">How it works:</span> 

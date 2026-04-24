@@ -1,63 +1,113 @@
-import { ReportsRepository } from '@/repositories/reportsRepository';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { MetricCard } from '@/components/dashboard/metric-card';
+import { getProfitAndLoss, getBalanceSheet, getProfitAndLossTrend } from '@/actions/accountingActions';
+import TrendChart from './TrendChart';
+import { DollarSign, TrendingUp, TrendingDown, Wallet, Briefcase, CreditCard } from 'lucide-react';
 
-export const revalidate = 60;
+export default async function AccountingDashboard() {
+  const today = new Date();
+  
+  // Current month date boundaries
+  const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+  const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split('T')[0];
+  const asOfDate = today.toISOString().split('T')[0];
 
-function fmt(n: number) {
-  return `KES ${Math.abs(n).toLocaleString('en-KE', { maximumFractionDigits: 0 })}`;
-}
+  // 30 days ago
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split('T')[0];
 
-export default async function AccountingPage() {
-  const pnl = await ReportsRepository.getPnLReport();
+  const pl = await getProfitAndLoss(firstDay, lastDay);
+  const bs = await getBalanceSheet(asOfDate);
+  const trend = await getProfitAndLossTrend(thirtyDaysAgoStr, asOfDate);
+
+  const formatKes = (cents: number) => `KES ${(cents / 100).toLocaleString()}`;
+
+  // Find specific metrics from Balance Sheet
+  const cashPositions = bs.assets.filter(a => a.name.includes('Cash')).reduce((sum, a) => sum + a.amount, 0);
+  const receivables = bs.assets.find(a => a.name === 'Accounts Receivable')?.amount || 0;
+  const payables = bs.liabilities.find(a => a.name === 'Accounts Payable')?.amount || 0;
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900">Accounting</h2>
-        <p className="text-slate-500">Real-time Profit & Loss — computed from raw transactions.</p>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold tracking-tight">Accounting Dashboard</h1>
+        <p className="text-muted-foreground">Financial overview and tracking.</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <MetricCard title="Gross Revenue" value={fmt(pnl.total_revenue)} description="from closed deals" />
-        <MetricCard title="Total COGS" value={fmt(pnl.total_cogs)} description="cost of goods + delivery" />
-        <MetricCard title="Net Profit" value={fmt(pnl.net_profit)} description="after all expenses"
-          trend={pnl.net_profit >= 0 ? `+${((pnl.net_profit / (pnl.total_revenue || 1)) * 100).toFixed(1)}%` : undefined}
-        />
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-semibold">Profit & Loss Statement</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-0">
-          {[
-            { label: 'Total Revenue', value: pnl.total_revenue, color: 'text-emerald-700', sign: '' },
-            { label: 'Less: COGS', value: pnl.total_cogs, color: 'text-rose-700', sign: '-' },
-          ].map((row) => (
-            <div key={row.label} className="flex justify-between border-b py-4">
-              <span className="font-semibold text-slate-700">{row.label}</span>
-              <span className={`font-mono text-lg font-bold ${row.color}`}>
-                {row.sign}{fmt(row.value)}
-              </span>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="bg-slate-50 border-slate-200 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-900">Net Profit (Current MTD)</CardTitle>
+            <DollarSign className="h-4 w-4 text-emerald-600" />
+          </CardHeader>
+          <CardContent>
+            <div className={`text-2xl font-bold tracking-tight ${pl.netProfit < 0 ? 'text-red-600' : 'text-slate-900'}`}>
+              {formatKes(pl.netProfit)}
             </div>
-          ))}
-          <div className="flex justify-between border-b bg-slate-100 px-3 py-4 rounded-lg my-2">
-            <span className="font-bold text-slate-900">Gross Profit</span>
-            <span className="font-bold font-mono text-xl text-slate-900">{fmt(pnl.gross_profit)}</span>
-          </div>
-          <div className="flex justify-between border-b py-4">
-            <span className="font-semibold text-slate-700">Operating Expenses</span>
-            <span className="font-mono text-lg font-bold text-rose-700">-{fmt(pnl.total_expenses)}</span>
-          </div>
-          <div className="flex justify-between pt-4">
-            <span className="text-lg font-bold text-slate-900">Net Operating Income</span>
-            <span className={`text-xl font-bold font-mono ${pnl.net_profit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
-              {fmt(pnl.net_profit)}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+        
+        <Card className="bg-slate-50 border-slate-200 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-900">Total Revenue (MTD)</CardTitle>
+            <TrendingUp className="h-4 w-4 text-blue-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold tracking-tight text-slate-900">{formatKes(pl.totalRevenue)}</div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-slate-50 border-slate-200 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-900">Total Expenses (MTD)</CardTitle>
+            <TrendingDown className="h-4 w-4 text-red-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold tracking-tight text-slate-900">{formatKes(pl.totalExpenses)}</div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-slate-50 border-slate-200 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-900">Cash Position</CardTitle>
+            <Wallet className="h-4 w-4 text-slate-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold tracking-tight text-slate-900">{formatKes(cashPositions)}</div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-slate-50 border-slate-200 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-900">Receivables Outstanding</CardTitle>
+            <Briefcase className="h-4 w-4 text-slate-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold tracking-tight text-slate-900">{formatKes(receivables)}</div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-slate-50 border-slate-200 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-semibold text-slate-900">Payables Outstanding</CardTitle>
+            <CreditCard className="h-4 w-4 text-slate-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold tracking-tight text-slate-900">{formatKes(payables)}</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-7">
+         <Card className="col-span-7 bg-slate-50 border-slate-200 shadow-none">
+           <CardHeader>
+             <CardTitle>30-Day Financial Trend</CardTitle>
+           </CardHeader>
+           <CardContent>
+             <TrendChart data={trend} />
+           </CardContent>
+         </Card>
+      </div>
     </div>
   );
 }

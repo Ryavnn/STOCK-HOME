@@ -21,7 +21,7 @@ function StockCard({ item, onSelect }: { item: POSInventory; onSelect: () => voi
   return (
     <div
       onClick={onSelect}
-      className="group relative rounded-2xl border-2 border-slate-100 bg-white p-6 shadow-sm hover:shadow-xl hover:border-slate-900 transition-all duration-300 cursor-pointer flex flex-col"
+      className="group relative rounded-2xl border border-slate-200 bg-slate-50 p-6 shadow-none hover:bg-slate-100 transition-all duration-300 cursor-pointer flex flex-col"
     >
       {/* Stock badge */}
       {(item.total_quantity !== undefined) && (
@@ -32,7 +32,7 @@ function StockCard({ item, onSelect }: { item: POSInventory; onSelect: () => voi
 
 
       {/* Icon */}
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-3xl mb-5 group-hover:scale-110 transition-transform shadow-lg shadow-slate-900/20">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-3xl mb-5 group-hover:scale-110 transition-transform shadow-none">
         {getDeviceIcon(item.canonical_name)}
       </div>
 
@@ -149,7 +149,7 @@ export function POSGrid({ stock }: { stock: POSInventory[] }) {
       />
 
       {filteredStock.length === 0 ? (
-        <div className="py-20 text-center bg-white border-2 border-dashed border-slate-100 rounded-3xl">
+        <div className="py-20 text-center bg-slate-50 border border-slate-200 rounded-2xl shadow-none">
           <span className="text-6xl grayscale opacity-20">🔍</span>
           <h3 className="text-xl font-black text-slate-900 mt-4">No matching products</h3>
           <p className="text-slate-400 text-sm mt-1 font-bold uppercase tracking-widest">Try adjusting your filters or search term</p>

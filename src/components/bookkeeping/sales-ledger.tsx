@@ -14,7 +14,8 @@ export function SalesLedger({ sales }: Props) {
 
   return (
     <>
-      <Table>
+      <div className="overflow-x-auto">
+        <Table className="min-w-[700px]">
         <TableHeader>
           <TableRow>
             <TableHead>Date</TableHead>
@@ -55,6 +56,7 @@ export function SalesLedger({ sales }: Props) {
           ))}
         </TableBody>
       </Table>
+      </div>
 
       {selectedSale && (
         <Receipt 

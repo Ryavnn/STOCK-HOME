@@ -39,7 +39,7 @@ export function POSFilterBar({ filters, setFilters, suppliers }: Props) {
   }
 
   return (
-    <div className="bg-white border-2 border-slate-100 rounded-2xl p-6 shadow-sm space-y-6">
+    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-none space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-6 gap-4">
         
         {/* Search */}

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SalesRepository } from '@/repositories/salesRepository';
+import { autoPostSale } from '@/actions/accountingActions';
 
 export async function POST(req: NextRequest) {
   try {
@@ -21,6 +22,13 @@ export async function POST(req: NextRequest) {
       customer_name: body.customer_name,
       payment_method: body.payment_method ?? 'cash',
     });
+
+    try {
+      await autoPostSale(sale.id);
+    } catch (accountingError) {
+      console.error('Accounting auto-post failed for sale:', sale.id, accountingError);
+      // We don't fail the sale request if accounting fails, just log it.
+    }
 
     return NextResponse.json({ sale, status: 'ok' });
   } catch (err: any) {

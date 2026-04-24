@@ -76,21 +76,21 @@ export default function InventoryPage() {
 
   return (
     <div className="space-y-8 pb-20">
-      <div className="flex items-center justify-between px-2">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between px-2 gap-4">
         <div>
           <h2 className="text-3xl font-black tracking-tight text-slate-900">Inventory Master</h2>
           <p className="text-slate-500 font-medium mt-1">Manage your product catalogue, recording imports, and manual overrides.</p>
         </div>
         <Button 
           onClick={() => setIsAddModalOpen(true)}
-          className="rounded-2xl bg-slate-900 px-6 py-6 font-black text-white shadow-xl shadow-slate-900/20 hover:bg-slate-800 transition-all active:scale-95"
+          className="w-full sm:w-auto rounded-2xl bg-slate-900 px-6 py-6 font-black text-white shadow-xl shadow-slate-900/20 hover:bg-slate-800 transition-all active:scale-95"
         >
           + Record New Product
         </Button>
       </div>
 
-      <div className="bg-white border-2 border-slate-100 rounded-3xl p-6 shadow-sm">
-        <form onSubmit={handleSearch} className="flex gap-4">
+      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-none">
+        <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
             <input
               type="text"
@@ -118,7 +118,7 @@ export default function InventoryPage() {
                   setIsLoading(false);
                 });
             }}
-            className="rounded-2xl border-2 border-slate-50 bg-slate-50 px-6 py-4 text-sm font-black text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white transition-all appearance-none min-w-[160px]"
+            className="w-full md:w-auto rounded-2xl border-2 border-slate-50 bg-slate-50 px-6 py-4 text-sm font-black text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white transition-all appearance-none min-w-[160px]"
           >
             <option value="all">All Categories</option>
             <option value="laptop">Laptops</option>
@@ -129,14 +129,14 @@ export default function InventoryPage() {
             <option value="other">Other</option>
           </select>
 
-          <Button type="submit" className="rounded-2xl px-10 bg-slate-900 text-white font-black hover:bg-slate-800 transition-all">Search</Button>
+          <Button type="submit" className="w-full md:w-auto rounded-2xl px-10 py-6 md:py-4 bg-slate-900 text-white font-black hover:bg-slate-800 transition-all">Search</Button>
         </form>
       </div>
 
 
-      <Card className="shadow-2xl border-slate-100 overflow-hidden rounded-3xl bg-white">
-        <CardContent className="p-0">
-          <Table>
+      <Card variant="soft" className="border-slate-200 overflow-hidden rounded-2xl">
+        <CardContent className="p-0 overflow-x-auto">
+          <Table className="min-w-[800px]">
             <TableHeader className="bg-slate-50/50">
               <TableRow className="hover:bg-transparent border-slate-100">
                 <TableHead className="w-[300px] py-6 px-8 text-[10px] font-black uppercase tracking-widest text-slate-400">Product Name</TableHead>
@@ -199,7 +199,7 @@ export default function InventoryPage() {
                     <TableCell className="py-6 text-right font-mono font-black text-emerald-600 text-sm">
                       +{item.margin?.toLocaleString()}
                     </TableCell>
-                    <TableCell className="py-6 px-8 text-right space-x-2">
+                    <TableCell className="py-6 px-8 text-right space-x-2 whitespace-nowrap">
                       <Button 
                         variant="ghost" 
                         size="sm" 

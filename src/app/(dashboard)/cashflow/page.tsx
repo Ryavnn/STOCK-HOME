@@ -36,9 +36,9 @@ export default async function CashflowPage() {
         />
       </div>
 
-      <Card>
+      <Card variant="soft">
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Outstanding Receivables</CardTitle>
+          <CardTitle className="text-lg font-bold text-slate-900">Outstanding Receivables</CardTitle>
         </CardHeader>
         <CardContent>
           {metrics.total_receivables === 0 ? (
@@ -49,7 +49,7 @@ export default async function CashflowPage() {
             </div>
           ) : (
             <div className="space-y-6 py-2">
-              <div className="flex items-center justify-between rounded-lg bg-slate-50 p-4">
+              <div className="flex items-center justify-between rounded-xl bg-white p-4 ring-1 ring-slate-100 shadow-sm">
                 <span className="text-sm font-semibold text-slate-700">Total Outstanding</span>
                 <span className="text-xl font-extrabold text-rose-700">{fmt(metrics.total_receivables)}</span>
               </div>

@@ -68,9 +68,9 @@ export default function NewSalePage() {
         <p className="text-slate-500">Confirm sale details and complete the transaction.</p>
       </div>
 
-      <Card>
+      <Card variant="soft" className="border-slate-200">
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Sale Details</CardTitle>
+          <CardTitle className="text-lg font-bold text-slate-900">Sale Details</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -85,7 +85,7 @@ export default function NewSalePage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-slate-700">Unit Price (KES)</label>
                 <input
@@ -121,9 +121,9 @@ export default function NewSalePage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700">Payment Method</label>
+              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Payment Method</label>
               <select
-                className="w-full rounded-md border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="w-full rounded-xl border border-slate-200 p-3 text-sm font-bold bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 transition-all"
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
               >
@@ -135,12 +135,12 @@ export default function NewSalePage() {
             </div>
 
             {/* Total Preview */}
-            <div className="rounded-lg bg-slate-900 p-4 text-center">
-              <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Total</p>
-              <p className="text-3xl font-extrabold text-white mt-1 font-mono">
+            <div className="rounded-xl bg-slate-900 p-6 text-center shadow-lg shadow-slate-900/10">
+              <p className="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-black">Total Amount Due</p>
+              <p className="text-3xl font-black text-white mt-1 font-mono">
                 KES {total.toLocaleString()}
               </p>
-              <p className="text-xs text-slate-500 mt-1">{quantity} × KES {unitPrice.toLocaleString()}</p>
+              <p className="text-[10px] text-slate-500 mt-1 font-bold uppercase">{quantity} units × KES {unitPrice.toLocaleString()}</p>
             </div>
 
             {error && (
@@ -149,7 +149,7 @@ export default function NewSalePage() {
               </div>
             )}
 
-            <div className="flex gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <Button type="button" variant="outline" className="flex-1" onClick={() => router.back()}>
                 Cancel
               </Button>

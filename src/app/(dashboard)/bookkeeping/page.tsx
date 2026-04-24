@@ -22,25 +22,25 @@ export default async function BookkeepingPage() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-emerald-200">
+        <Card variant="soft" className="border-emerald-100 bg-emerald-50/50">
           <CardContent className="pt-6">
             <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">Total Revenue</p>
             <p className="text-2xl font-extrabold text-emerald-800 mt-1">{fmt(summary.total_revenue)}</p>
           </CardContent>
         </Card>
-        <Card className="border-blue-200">
+        <Card variant="soft" className="border-blue-100 bg-blue-50/50">
           <CardContent className="pt-6">
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600">VAT (16%)</p>
             <p className="text-2xl font-extrabold text-blue-800 mt-1">{fmt(summary.total_revenue * 0.16)}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card variant="soft">
           <CardContent className="pt-6">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Units Sold</p>
             <p className="text-2xl font-extrabold text-slate-900 mt-1">{summary.total_units_sold}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card variant="soft">
           <CardContent className="pt-6">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Transactions</p>
             <p className="text-2xl font-extrabold text-slate-900 mt-1">{summary.sale_count}</p>
@@ -48,7 +48,7 @@ export default async function BookkeepingPage() {
         </Card>
       </div>
 
-      <Card>
+      <Card variant="soft">
         <CardHeader>
           <CardTitle className="text-base font-semibold">Sales Ledger</CardTitle>
         </CardHeader>

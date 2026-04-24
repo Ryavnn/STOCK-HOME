@@ -72,7 +72,7 @@ export default function IngestPage() {
         
         {/* Left Column: Input Form */}
         <div className="lg:col-span-5">
-          <Card className="shadow-xl border-slate-200 overflow-hidden bg-white">
+          <Card variant="soft" className="border-slate-200 overflow-hidden">
             <CardHeader className="bg-slate-900 text-white p-6">
               <CardTitle className="text-lg font-bold flex items-center gap-3">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-xl">🤖</span>
@@ -168,9 +168,9 @@ export default function IngestPage() {
             </button>
           </div>
 
-          <div className="bg-white border-2 border-slate-100 rounded-3xl overflow-hidden shadow-sm">
-            <div className="max-h-[70vh] overflow-y-auto">
-              <table className="w-full text-left border-collapse">
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden shadow-none">
+            <div className="max-h-[70vh] overflow-y-auto overflow-x-auto">
+              <table className="w-full min-w-[600px] text-left border-collapse">
                 <thead className="sticky top-0 bg-slate-50 text-slate-400 text-[10px] uppercase tracking-[0.2em] font-black border-b border-slate-100 z-10">
                   <tr>
                     <th className="px-8 py-5">Item</th>
@@ -221,7 +221,7 @@ export default function IngestPage() {
             </div>
           </div>
 
-          <div className="p-6 bg-slate-900 rounded-3xl flex gap-5 items-center shadow-2xl shadow-slate-900/20">
+          <div className="p-6 bg-slate-900 rounded-2xl flex gap-5 items-center shadow-none">
              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-xl">💡</div>
              <p className="text-[11px] text-slate-400 leading-relaxed font-medium">
               <span className="font-black text-white mr-1 uppercase tracking-wider">Normalization Engine:</span> 

@@ -83,7 +83,7 @@ export function StockDetailModal({ item, onClose }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
 
         {/* Close Button */}
         <button
@@ -93,11 +93,11 @@ export function StockDetailModal({ item, onClose }: Props) {
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
 
-        <div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
+        <div className="flex flex-col lg:flex-row flex-1 overflow-y-auto lg:overflow-hidden">
           {/* Left Side: Product Info */}
-          <div className="flex-1 overflow-y-auto bg-slate-50">
+          <div className="flex-1 lg:overflow-y-auto bg-slate-50">
             {/* Header */}
-            <div className="bg-slate-900 px-10 py-12 text-white">
+            <div className="bg-slate-900 px-6 py-8 sm:px-10 sm:py-12 text-white">
                <div className="flex items-center gap-2 mb-4">
                  <span className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest border border-emerald-500/30">
                    {item.category}
@@ -115,7 +115,7 @@ export function StockDetailModal({ item, onClose }: Props) {
             </div>
 
             {/* Content */}
-            <div className="p-10 space-y-10">
+            <div className="p-6 sm:p-10 space-y-10">
               <section>
                 <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-6 flex items-center gap-2">
                   <span className="h-1 w-4 bg-slate-900 rounded-full"></span>
@@ -144,7 +144,7 @@ export function StockDetailModal({ item, onClose }: Props) {
           </div>
 
           {/* Right Side: Pricing Controls */}
-          <div className="w-full lg:w-[380px] border-l border-slate-100 p-10 bg-white flex flex-col justify-between">
+          <div className="w-full lg:w-[380px] lg:border-l border-t lg:border-t-0 border-slate-100 p-6 sm:p-10 bg-slate-50/30 flex flex-col justify-between shrink-0">
             <div className="space-y-8">
               <div>
                 <h3 className="text-xl font-black text-slate-900 mb-2">Pricing Controls</h3>
@@ -211,7 +211,7 @@ export function StockDetailModal({ item, onClose }: Props) {
                  <Button
                     onClick={handleSavePriceSettings}
                     disabled={isSaving}
-                    className="w-full h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm uppercase tracking-wider transition-all"
+                    className="w-full h-14 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm uppercase tracking-wider transition-all"
                  >
                    {isSaving ? 'Saving...' : 'Apply Price Changes'}
                  </Button>
@@ -219,7 +219,7 @@ export function StockDetailModal({ item, onClose }: Props) {
                
                <Button
                   onClick={handleSell}
-                  className="w-full h-14 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm uppercase tracking-wider transition-all shadow-lg shadow-slate-900/20"
+                  className="w-full h-14 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm uppercase tracking-wider transition-all"
                >
                  Create Sale Deal →
                </Button>
