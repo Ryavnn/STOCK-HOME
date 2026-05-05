@@ -46,7 +46,7 @@ export async function postJournalEntry(entry: JournalEntryInput) {
     .gte('end_date', entry.date)
     .single();
 
-  if (period?.is_locked) {
+  if ((period as any)?.is_locked) {
     throw new Error('Cannot post entry: The accounting period is locked.');
   }
 

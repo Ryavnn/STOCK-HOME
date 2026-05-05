@@ -60,3 +60,40 @@ export function getBrowserClient(): SupabaseClient<Database> {
 // ─── Legacy Alias (backward compatibility for ingest pipeline) ────────────────
 // @deprecated — Use getServerClient() or getBrowserClient() directly.
 export const getSupabaseClient = getServerClient;
+
+// ─── Action Client ────────────────────────────────────────────────────────────
+// Uses the anon key and user cookies. Call this in Server Actions when dealing with the user session (e.g. login).
+import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import { cookies } from 'next/headers';
+
+export async function getActionClient() {
+  const cookieStore = await cookies();
+  
+  return createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value;
+        },
+        set(name: string, value: string, options: CookieOptions) {
+          try {
+            cookieStore.set({ name, value, ...options });
+          } catch (error) {
+            // The `set` method was called from a Server Component.
+            // This can be ignored if you have middleware refreshing user sessions.
+          }
+        },
+        remove(name: string, options: CookieOptions) {
+          try {
+            cookieStore.set({ name, value: '', ...options });
+          } catch (error) {
+            // The `delete` method was called from a Server Component.
+            // This can be ignored if you have middleware refreshing user sessions.
+          }
+        },
+      },
+    }
+  );
+}

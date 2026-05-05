@@ -1,25 +1,38 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useState } from "react"
-import { Menu, X } from "lucide-react"
+import { Menu, X, LogOut } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { logout } from "@/actions/authActions"
 
-const navigation = [
-  { name: "Dashboard", href: "/dashboard" },
-  { name: "POS", href: "/deals" },
-  { name: "Bookkeeping", href: "/bookkeeping" },
-  { name: "Accounting", href: "/accounting" },
-  { name: "Cash Flow", href: "/cashflow" },
-  { name: "AI Ingestor", href: "/ingest" },
-  { name: "Inventory", href: "/inventory" },
-  { name: "Pricing", href: "/settings/pricing" },
+const ALL_NAVIGATION = [
+  { name: "Dashboard", href: "/dashboard", roles: ["owner"] },
+  { name: "POS", href: "/deals", roles: ["owner", "employee"] },
+  { name: "Bookkeeping", href: "/bookkeeping", roles: ["owner"] },
+  { name: "Accounting", href: "/accounting", roles: ["owner"] },
+  { name: "Cash Flow", href: "/cashflow", roles: ["owner"] },
+  { name: "AI Ingestor", href: "/ingest", roles: ["owner"] },
+  { name: "Inventory", href: "/inventory", roles: ["owner", "employee"] },
+  { name: "Users", href: "/settings/users", roles: ["owner"] },
+  { name: "Pricing", href: "/settings/pricing", roles: ["owner"] },
 ]
 
-export function Navbar() {
+export function Navbar({ role }: { role: string }) {
   const pathname = usePathname()
+  const router = useRouter()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+
+  const navigation = ALL_NAVIGATION.filter(item => item.roles.includes(role))
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true)
+    await logout()
+    router.push('/login')
+    router.refresh()
+  }
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-slate-200 bg-slate-50/80 backdrop-blur-md">
@@ -61,7 +74,15 @@ export function Navbar() {
               New Deal
             </button>
           </Link>
-          <div className="h-8 w-8 rounded-full bg-slate-200 border border-slate-300" />
+          <button 
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition-all hover:bg-slate-50 hover:text-slate-900 active:scale-95"
+            title="Log out"
+          >
+            <LogOut size={16} />
+            <span className="hidden sm:inline">{isLoggingOut ? '...' : 'Sign out'}</span>
+          </button>
         </div>
       </div>
 
@@ -84,12 +105,20 @@ export function Navbar() {
                 {item.name}
               </Link>
             ))}
-            <div className="pt-2 sm:hidden">
+            <div className="pt-2 sm:hidden space-y-2">
               <Link href="/deals/new" onClick={() => setIsMobileMenuOpen(false)}>
                 <button className="w-full rounded-full bg-slate-900 px-4 py-3 text-sm font-medium text-white transition-all hover:bg-slate-800 active:scale-95">
                   New Deal
                 </button>
               </Link>
+              <button 
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                className="w-full flex justify-center items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-600 transition-all hover:bg-slate-50 active:scale-95"
+              >
+                <LogOut size={16} />
+                {isLoggingOut ? 'Signing out...' : 'Sign out'}
+              </button>
             </div>
           </div>
         </div>

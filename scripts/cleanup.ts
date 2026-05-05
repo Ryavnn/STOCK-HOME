@@ -47,7 +47,7 @@ async function cleanup() {
     Just output the formal name, NOTHING else.` }] }]
       });
       
-      const suggestedName = result.text.trim();
+      const suggestedName = result.text?.trim() || 'Unknown';
       console.log(`  -> AI Suggestion: "${suggestedName}"`);
 
       // 4. Update Dictionary

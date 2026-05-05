@@ -3,10 +3,10 @@ import { CatalogueRepository } from '@/repositories/catalogueRepository';
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const body = await req.json();
 
     const updatedItem = await CatalogueRepository.updateCatalogueItem(id, body);
@@ -18,10 +18,10 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params;
+    const { id } = await params;
     await CatalogueRepository.deleteCatalogueItem(id);
     return NextResponse.json({ success: true });
   } catch (error: any) {
